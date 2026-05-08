@@ -1,0 +1,119 @@
+type Query {
+    # Tender Module
+    getTenderById(id: ID!): Tender
+    searchTenders(keyword: String): [Tender]
+    getActiveTenders: [Tender]
+    getTenderHistory(tenderId: ID!): [Tender]
+    
+    # Vendor Module
+    getVendorById(id: ID!): Vendor
+    getQualifiedVendors: [Vendor]
+    getVendorHistory(vendorId: ID!): [Vendor]
+    
+    # Bid Module
+    getBidById(id: ID!): Bid
+    getBidsByVendor(vendorId: ID!): [Bid]
+    getBidsByTender(tenderId: ID!): [Bid]
+    
+    # Evaluation Module
+    getEvaluationResults(tenderId: ID!): [Evaluation]
+    getScoreBreakdown(bidId: ID!): Evaluation
+    
+    # Auction Module
+    getAllAuctions: [Auction]
+    getAuctionById(id: ID!): Auction
+    
+    # Contract Module
+    getAllContracts: [Contract]
+    getContractById(id: ID!): Contract
+    
+    # Payment Module
+    getPaymentDetails(contractId: ID!): [Payment]
+    
+    # Audit Module
+    getAuditLogs: [AuditLog]
+    
+    # Fraud Module
+    getFraudAlerts: [FraudAlert]
+    
+    # Report Module
+    getAllReports: [Report]
+    getTenderAnalytics: String
+    getVendorPerformance: String
+    getSavingsReport: String
+}
+
+type Mutation {
+    # Auth Module
+    login(input: LoginInput!): AuthResponse
+    register(input: RegisterInput!): User
+    
+    # Tender Module
+    createTender(input: TenderInput!): Tender
+    updateTender(id: ID!, input: TenderInput!): Tender
+    publishTender(id: ID!): Tender
+    cancelTender(id: ID!): Tender
+    extendTenderDeadline(id: ID!, newDeadline: String!): Tender
+    cloneTender(id: ID!): Tender
+    
+    # Vendor Module
+    registerVendor(input: VendorInput!): Vendor
+    approveVendor(id: ID!): Vendor
+    rejectVendor(id: ID!): Vendor
+    submitQualificationDocuments(id: ID!, documentUrl: String!): Vendor
+    
+    # Bid Module
+    submitBid(input: BidInput!): Bid
+    updateBid(id: ID!, amount: Float!): Bid
+    withdrawBid(id: ID!): Boolean
+    
+    # Evaluation Module
+    evaluateBid(input: EvaluationInput!): Evaluation
+    
+    # Auction Module
+    startAuction(input: AuctionInput!): Auction
+    placeBidInAuction(auctionId: ID!, bidderId: ID!, bidAmount: Float!): Auction
+    
+    # Contract Module
+    awardContract(input: ContractInput!): Contract
+    signContract(contractId: ID!): Contract
+    
+    # Payment Module
+    createPaymentSchedule(input: PaymentInput!): Payment
+    releasePayment(paymentId: ID!): Payment
+    
+    # Fraud Module
+    detectBidCollusion(tenderId: ID!): [FraudAlert]
+}
+
+type Subscription {
+    tenderPublished: Tender
+    bidSubmitted: Bid
+    evaluationCompleted: Evaluation
+    contractAwarded: Contract
+}
+
+# Inputs
+input LoginInput { username: String!, password: String! }
+input RegisterInput { username: String!, password: String!, email: String!, role: String! }
+input TenderInput { title: String!, description: String!, budget: Float!, deadline: String! }
+input VendorInput { companyName: String!, registrationNumber: String! }
+input BidInput { tenderId: ID!, vendorId: ID!, amount: Float! }
+input EvaluationInput { bidId: ID!, evaluatorId: ID!, technicalScore: Float!, financialScore: Float!, comments: String! }
+input AuctionInput { tenderId: ID!, currentLowestBid: Float!, startTime: String!, endTime: String!, minDecrement: Float! }
+input ContractInput { tenderId: ID!, vendorId: ID!, finalAmount: Float! }
+input PaymentInput { contractId: ID!, amount: Float!, type: String!, scheduleDate: String! }
+
+# Types
+type AuthResponse { token: String, username: String, role: String }
+type User { id: ID, username: String, email: String, role: String }
+type Tender { id: ID, title: String, description: String, budget: Float, deadline: String, version: Int, status: String }
+type Vendor { id: ID, companyName: String, registrationNumber: String, kycStatus: String, documentUrl: String }
+type Bid { id: ID, tenderId: ID, vendorId: ID, amount: Float, submissionTime: String, status: String }
+type Evaluation { id: ID, bidId: ID, evaluatorId: ID, technicalScore: Float, financialScore: Float, finalScore: Float, comments: String }
+type Auction { id: ID, tenderId: ID, currentLowestBid: Float, lastBidderId: ID, startTime: String, endTime: String, status: String, minDecrement: Float }
+type Contract { id: ID, tenderId: ID, vendorId: ID, finalAmount: Float, signedDate: String, status: String, digitalSignature: String }
+type Payment { id: ID, contractId: ID, amount: Float, type: String, scheduleDate: String, status: String }
+type AuditLog { id: ID, action: String, userId: ID, timestamp: String, details: String }
+type FraudAlert { id: ID, tenderId: ID, type: String, description: String, severity: String, status: String }
+type Report { id: ID, reportType: String, generatedAt: String, reportData: String }
